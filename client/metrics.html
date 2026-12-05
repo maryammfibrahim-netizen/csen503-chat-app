@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     metrics.html - live server statistics.   Owner: Maryam Fouad (network + interface)
+     Open http://<laptop-ip>:3000/metrics.html on the laptop during the demo.
+     It updates every second by itself (it listens to /metrics/stream).
+     ===================================================================== -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server metrics</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f2f3f5; color: #1d1f23; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    #updated { color: #6b7280; font-size: 13px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .tile { background: #fff; border-radius: 12px; padding: 14px; }
+    .tile .label { font-size: 13px; color: #6b7280; }
+    .tile .value { font-size: 30px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; margin-top: 16px; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eef0f3; font-variant-numeric: tabular-nums; }
+    th { font-size: 13px; color: #6b7280; font-weight: 600; }
+    .live { color: #16a34a; } .dead { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>Server metrics <span id="state" class="dead">&#9679;</span></h1>
+  <div id="updated">connecting...</div>
+
+  <div class="grid">
+    <div class="tile"><div class="label">Active connections</div><div class="value" id="m-conn">-</div></div>
+    <div class="tile"><div class="label">Messages / second</div><div class="value" id="m-mps">-</div></div>
+    <div class="tile"><div class="label">Bytes in / second</div><div class="value" id="m-bin">-</div></div>
+    <div class="tile"><div class="label">Bytes out / second</div><div class="value" id="m-bout">-</div></div>
+    <div class="tile"><div class="label">Total messages</div><div class="value" id="m-total">-</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Protocol</th><th>Connections</th><th>Bytes in/s</th><th>Bytes out/s</th><th>Avg round-trip (ms)</th></tr></thead>
+    <tbody id="protocols"></tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>#</th><th>User</th><th>Protocol</th><th>Connected for (s)</th></tr></thead>
+    <tbody id="conn-list"></tbody>
+  </table>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function cell(row, text) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      row.append(td);
+    }
+
+    function show(m) {
+      $('m-conn').textContent = m.connections.total;
+      $('m-mps').textContent = m.messagesPerSecond;
+      $('m-bin').textContent = m.bytesInPerSecond;
+      $('m-bout').textContent = m.bytesOutPerSecond;
+      $('m-total').textContent = m.totals.messages;
+      $('updated').textContent = `Updated ${new Date(m.time).toLocaleTimeString()} - server up ${m.uptimeSeconds}s`;
+
+      const rows = [
+        ['WebSocket (A)', m.connections.websocket, m.perProtocol.websocket],
+        ['HTTP + SSE (B)', m.connections.httpSse, m.perProtocol['http-sse']],
+      ];
+      $('protocols').replaceChildren(...rows.map(([name, count, p]) => {
+        const tr = document.createElement('tr');
+        [name, count, p.bytesInPerSecond, p.bytesOutPerSecond, p.avgRttMs ?? '-'].forEach((v) => cell(tr, v));
+        return tr;
+      }));
+
+      $('conn-list').replaceChildren(...m.connections.list.map((c) => {
+        const tr = document.createElement('tr');
+        [c.id, c.username, c.protocol, c.connectedFor].forEach((v) => cell(tr, v));
+        return tr;
+      }));
+    }
+
+    // Server-Sent Events: the server pushes a new snapshot every second.
+    const stream = new EventSource('/metrics/stream');
+    stream.onmessage = (e) => { $('state').className = 'live'; show(JSON.parse(e.data)); };
+    stream.onerror = () => { $('state').className = 'dead'; $('updated').textContent = 'Lost connection to server - retrying...'; };
+  </script>
+</body>
+</html>
