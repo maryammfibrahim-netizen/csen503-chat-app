@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     index.html - the page the phones open.   Owner: Maryam Fouad (network + interface)
+     It has two screens: the login screen and the chat screen.
+     All behaviour lives in js/app.js and js/ui.js.
+     ===================================================================== -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Makes the page fit a phone screen instead of a zoomed-out desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <section id="login-screen" class="screen" hidden>
+    <form id="login-form" class="card">
+      <h1>Chat</h1>
+      <label>Username <input id="login-username" autocomplete="username" autocapitalize="none" required></label>
+      <label>Password <input id="login-password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <div class="row">
+        <button type="submit" id="login-btn">Log in</button>
+        <button type="button" id="register-btn" class="secondary">Register</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===================== CHAT SCREEN ===================== -->
+  <section id="chat-screen" class="screen" hidden>
+    <header class="topbar">
+      <span id="status-dot" class="dot offline" title="connection status"></span>
+      <strong id="me-name"></strong>
+      <select id="protocol-select" title="Messaging protocol">
+        <option value="websocket">WebSocket</option>
+        <option value="http-sse">HTTP + SSE</option>
+      </select>
+      <button id="logout-btn" class="secondary small">Log out</button>
+    </header>
+
+    <div class="layout">
+      <!-- Left: list of people and groups -->
+      <aside id="chat-list-pane" class="pane">
+        <div class="pane-head">
+          <span>Chats</span>
+          <button id="new-group-btn" class="small">+ Group</button>
+        </div>
+        <ul id="chat-list"></ul>
+      </aside>
+
+      <!-- Right: the open conversation -->
+      <main id="conversation-pane" class="pane">
+        <div class="pane-head">
+          <button id="back-btn" class="secondary small" aria-label="Back">&larr;</button>
+          <span id="conversation-title">Pick a chat</span>
+        </div>
+        <ol id="messages"></ol>
+        <form id="composer">
+          <textarea id="message-input" rows="2" placeholder="Type a message" dir="auto"></textarea>
+          <button type="submit" id="send-btn">Send</button>
+        </form>
+      </main>
+    </div>
+    <p id="toast" class="toast" hidden></p>
+  </section>
+
+  <!-- ===================== NEW GROUP DIALOG ===================== -->
+  <dialog id="group-dialog">
+    <form id="group-form" method="dialog" class="card">
+      <h2>New group</h2>
+      <label>Group name <input id="group-name" maxlength="40" required></label>
+      <p>Members (pick at least 2):</p>
+      <div id="group-members"></div>
+      <p id="group-error" class="error"></p>
+      <div class="row">
+        <button type="submit" id="group-create-btn">Create</button>
+        <button type="button" id="group-cancel-btn" class="secondary">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
