@@ -28,3 +28,35 @@ npm start       # starts the server on port 3000
 - Some hotspots block devices from reaching each other ("client isolation"). Use a phone hotspot or the laptop's own hotspot.
 - Phones and laptop must be on the same Wi-Fi/hotspot. Turn off mobile data on the phones so they stay on it.
 - If the printed address is ever wrong, choose it yourself: `npm start -- --ip=192.168.x.x`.
+
+## Performance tests
+
+```bash
+npm run start:bench        # terminal 1: a separate test server (port 3001, separate database)
+npm run bench              # terminal 2: runs all three tests and prints tables
+```
+
+Single tests: `npm run bench:protocols`, `npm run bench:scale`, `npm run bench:groups`.
+Options: `npm run bench:scale -- --protocol=http-sse`, `npm run bench:protocols -- --server=http://<ip>:3001` (run from a second laptop to measure over Wi-Fi).
+
+## Folder layout
+
+```
+server/                  runs on the laptop
+  index.js               starts everything
+  db/                    SQLite database: schema.sql (tables), db.js (opens the file)
+  auth/                  registration, login, password hashing, tokens
+  core/                  chatService.js (store + deliver), connections.js (who is online), groups.js
+  protocols/             websocket.js (Protocol A), httpSse.js (Protocol B)
+  routes/                HTTP routes for accounts and groups
+  metrics/               live statistics
+client/                  the web page the phones open
+  index.html, styles.css
+  js/app.js              main file: login, chats, buttons
+  js/ui.js               drawing on the screen
+  js/messenger.js        reliable delivery: outbox, retries, no duplicates
+  js/transports/         wsTransport.js (Protocol A), sseTransport.js (Protocol B)
+  metrics.html           live metrics page
+bench/                   performance tests (fake phones)
+docs/                    design document (report/ = one file per section)
+```
