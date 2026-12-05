@@ -1,0 +1,10 @@
+# Installed libraries (re-created by "npm install")
+node_modules/
+
+# Database files (created when the server runs; each laptop has its own)
+data/
+
+# Editor / system junk
+.DS_Store
+Thumbs.db
+.vscode/
