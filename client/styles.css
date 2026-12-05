@@ -1,0 +1,94 @@
+/* =====================================================================
+   styles.css - how the page looks.   Owner: Maryam Fouad (network + interface)
+   Phone first: on a narrow screen only ONE pane is visible at a time
+   (the chat list, or the open conversation with a back button).
+   ===================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+  font-size: 16px; /* 16px stops iPhones from zooming in when you tap a text box */
+  background: #f2f3f5;
+  color: #1d1f23;
+}
+[hidden] { display: none !important; }
+
+button {
+  font: inherit; border: 0; border-radius: 8px; padding: 10px 16px;
+  background: #2563eb; color: #fff; cursor: pointer;
+}
+button.secondary { background: #e3e6eb; color: #1d1f23; }
+button.small { padding: 6px 10px; font-size: 14px; }
+input, textarea, select {
+  font: inherit; width: 100%; padding: 10px; border: 1px solid #c9ced6; border-radius: 8px; background: #fff;
+}
+label { display: block; margin: 12px 0; }
+.row { display: flex; gap: 8px; }
+.error { color: #b91c1c; min-height: 1.2em; margin: 6px 0; }
+.card { background: #fff; border-radius: 12px; padding: 20px; max-width: 380px; width: 100%; }
+
+/* ---------- screens ---------- */
+.screen { height: 100dvh; display: flex; flex-direction: column; }
+#login-screen { align-items: center; justify-content: center; padding: 16px; }
+
+.topbar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: #fff; border-bottom: 1px solid #e3e6eb;
+}
+.topbar strong { flex: 1; }
+.topbar select { width: auto; padding: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.online { background: #16a34a; }
+.dot.offline { background: #dc2626; }
+
+.layout { flex: 1; display: flex; min-height: 0; }
+.pane { display: flex; flex-direction: column; min-height: 0; background: #fff; }
+#chat-list-pane { width: 300px; border-right: 1px solid #e3e6eb; }
+#conversation-pane { flex: 1; }
+.pane-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid #e3e6eb; font-weight: 600;
+}
+#back-btn { display: none; }
+
+/* ---------- chat list ---------- */
+#chat-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+#chat-list li {
+  display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid #f0f1f3; cursor: pointer;
+}
+#chat-list li.active { background: #eef3ff; }
+#chat-list .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chat-list .tag { font-size: 12px; color: #6b7280; }
+#chat-list .badge {
+  background: #2563eb; color: #fff; border-radius: 999px; font-size: 12px; padding: 2px 8px;
+}
+
+/* ---------- messages ---------- */
+#messages { list-style: none; margin: 0; padding: 12px; overflow-y: auto; flex: 1; background: #f7f8fa; }
+.msg { max-width: 80%; margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: #fff; }
+.msg.mine { margin-left: auto; background: #dbe7ff; }
+.msg.pending { opacity: 0.55; }
+.msg .from { font-size: 12px; font-weight: 600; color: #2563eb; }
+/* pre-wrap keeps line breaks and spaces exactly as typed; break-word stops long words overflowing */
+.msg .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg .meta { font-size: 11px; color: #6b7280; text-align: right; margin-top: 2px; }
+
+#composer { display: flex; gap: 8px; padding: 8px; border-top: 1px solid #e3e6eb; background: #fff; }
+#composer textarea { resize: none; }
+
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: #1d1f23; color: #fff; padding: 8px 14px; border-radius: 8px; margin: 0;
+}
+
+dialog { border: 0; padding: 0; border-radius: 12px; width: min(92vw, 380px); }
+#group-members label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+#group-members input { width: auto; }
+
+/* ---------- phone layout: one pane at a time ---------- */
+@media (max-width: 700px) {
+  #chat-list-pane { width: 100%; border-right: 0; }
+  #back-btn { display: inline-block; }
+  .layout.show-conversation #chat-list-pane { display: none; }
+  .layout:not(.show-conversation) #conversation-pane { display: none; }
+}
