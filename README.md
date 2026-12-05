@@ -60,3 +60,14 @@ client/                  the web page the phones open
 bench/                   performance tests (fake phones)
 docs/                    design document (report/ = one file per section)
 ```
+
+## Team
+
+The work is split the same way as the grading rubric:
+
+| Member | Rubric section | Part of the system |
+|---|---|---|
+| Maryam Fouad (Person 1) | Network/link layer + interface | Connecting phones, many clients at once, closed sockets, live metrics, phone interface |
+| Adham Abdelrahman (Person 2) | Transport layer (reliable delivery) | Two-way messaging, offline sync, no loss, no duplication |
+| Marco Waseem (Person 3) | Application layer | Protocol A (WebSocket) and Protocol B (HTTP + SSE), message format and encapsulation |
+| Dina Elessawy (Person 4) | Additional features | Registration + persistent storage, group chat |
